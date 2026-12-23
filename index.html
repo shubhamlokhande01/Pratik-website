@@ -771,9 +771,9 @@
             <strong>Email support</strong>
             <span>hello@brandup.example</span>
           </div>
-          <a class="whatsapp-btn" href="https://wa.me/1234567890" target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+          <a class="whatsapp-btn" href="https://wa.me/?text=Hello%20Brand%20Up%2C%20I%27d%20like%20to%20discuss%20a%20project." target="_blank" rel="noreferrer">Chat on WhatsApp</a>
         </div>
-        <form class="contact-form" action="#" method="post">
+        <form class="contact-form" action="mailto:hello@brandup.example" method="post" enctype="text/plain">
           <h3>Send a message</h3>
           <div class="form-field">
             <label for="name">Name</label>
@@ -789,7 +789,7 @@
           </div>
           <div class="form-actions">
             <button type="submit" class="btn primary">Send Message</button>
-            <a href="mailto:hello@brandup.example" class="btn secondary">Email Us</a>
+            <a href="mailto:hello@brandup.example?subject=Brand%20Up%20Project%20Enquiry" class="btn secondary">Email Us</a>
           </div>
         </form>
       </div>
