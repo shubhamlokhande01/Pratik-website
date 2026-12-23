@@ -1,0 +1,81 @@
+name: Validate and Deploy Brand Up
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate website
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Validator(HTMLParser):
+              def error(self, message):
+                  raise RuntimeError(message)
+
+          index = Path("index.html")
+          if not index.is_file():
+              raise RuntimeError("index.html is missing")
+
+          html = index.read_text(encoding="utf-8")
+          required = [
+              "We Build Brands That Stand Out",
+              "<section",
+              'id="about"',
+              'id="services"',
+              'id="portfolio"',
+              'id="contact"',
+              '<form',
+          ]
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise RuntimeError(f"Missing required content: {missing}")
+
+          parser = Validator()
+          parser.feed(html)
+          parser.close()
+          print("Brand Up website validation passed")
+          PY
+
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp -f _site/index.html _site/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
